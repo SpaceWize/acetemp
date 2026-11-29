@@ -2106,6 +2106,11 @@ html.intro .hero__cue{opacity:0}
    follows a button row centres with it. */
 .hero--page .hero__cta{max-width:calc(var(--fs-lead) * 41.28);justify-content:center}
 .hero--page .hero__cta + .hero__note{max-width:calc(var(--fs-lead) * 41.28);text-align:center}
+/* two choices stacked, joined by a few words (Professional Representation) */
+.hero--page .hero__cta--or{flex-direction:column;align-items:center}
+.hero__or{font-size:var(--fs-sm);color:var(--on-dark-mute)}
+.spec__link{color:var(--gold-ink);text-decoration:underline;text-underline-offset:.25em}
+.spec__link:hover{color:var(--gold-hi)}
 
 /* ═══ 3D HEADLINE (a reader's choice, on unless switched off) ═════
    The hero headline gets a little depth: a short stack of one-step
