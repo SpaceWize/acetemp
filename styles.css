@@ -2112,7 +2112,7 @@ html.intro .hero__cue{opacity:0}
 .spec__link{color:var(--gold-ink);text-decoration:underline;text-underline-offset:.25em}
 .spec__link:hover{color:var(--gold-hi)}
 
-/* ═══ 2027 BRAND REPRESENTATION ═══════════════════════════════
+/* ═══ 2027 EXCLUSIVE OPPORTUNITY ═══════════════════════════════
    A video frame and a map frame the width of the text column, the starting
    bid in gold, an OR between the two ways to bid, and a form whose
    acknowledgments each have to be ticked. */
@@ -2142,8 +2142,6 @@ html.intro .hero__cue{opacity:0}
 .checks__grid.checks__grid--one{grid-template-columns:1fr}
 .checks--all.is-bad .check input[type="checkbox"]:checked{outline:0}
 .bid__send{text-align:center}
-/* its name is much longer than the others in the About menu: let it wrap */
-.nav__sub a[href="brand-representation-2027.html"]{white-space:normal;width:19rem;line-height:1.45}
 
 /* ═══ 3D HEADLINE (a reader's choice, on unless switched off) ═════
    The hero headline gets a little depth: a short stack of one-step
