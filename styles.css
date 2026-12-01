@@ -2142,6 +2142,10 @@ html.intro .hero__cue{opacity:0}
 .checks__grid.checks__grid--one{grid-template-columns:1fr}
 .checks--all.is-bad .check input[type="checkbox"]:checked{outline:0}
 .bid__send{text-align:center}
+/* The route map is shown at its own proportions, smaller than the text column; the image opens full size. */
+.media.media--map{display:block;aspect-ratio:auto;max-width:30rem;background:none}
+.media--map a{display:block;line-height:0}
+.media.media--map > a > img{position:static;width:100%;height:auto;display:block}
 
 /* ═══ 3D HEADLINE (a reader's choice, on unless switched off) ═════
    The hero headline gets a little depth: a short stack of one-step
