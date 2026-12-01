@@ -2112,6 +2112,39 @@ html.intro .hero__cue{opacity:0}
 .spec__link{color:var(--gold-ink);text-decoration:underline;text-underline-offset:.25em}
 .spec__link:hover{color:var(--gold-hi)}
 
+/* ═══ 2027 BRAND REPRESENTATION ═══════════════════════════════
+   A video frame and a map frame the width of the text column, the starting
+   bid in gold, an OR between the two ways to bid, and a form whose
+   acknowledgments each have to be ticked. */
+.media{
+  position:relative;display:grid;place-items:center;overflow:hidden;
+  width:100%;max-width:calc(var(--fs-lead) * 41.28);aspect-ratio:16/9;
+  margin:var(--sp-3) 0 var(--sp-4);
+  background:var(--ink-800);border:1px solid rgba(217,164,65,.45);
+}
+.media > video,.media > iframe,.media > img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.media > img{object-fit:contain}
+.media__wait{
+  font-family:var(--f-util);font-variation-settings:"wdth" 112;
+  font-size:var(--fs-label);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
+}
+.hero__sub.bid__start{margin-top:var(--sp-3)}
+.bid__start strong{color:var(--gold-ink);font-weight:600}
+.hero__list + .hero__sub.bid__gap{margin-top:var(--sp-3)}
+.hero__or a{color:var(--gold-ink);text-decoration:underline;text-underline-offset:.25em}
+.hero__or a:hover{color:var(--gold-hi)}
+.bid__or{
+  display:flex;align-items:center;gap:var(--sp-2);
+  max-width:calc(var(--fs-lead) * 41.28);margin-top:var(--sp-4);
+  font-family:var(--f-util);font-size:var(--fs-label);font-weight:700;letter-spacing:.2em;color:var(--gold);
+}
+.bid__or::before,.bid__or::after{content:"";flex:1;height:1px;background:var(--line-dark)}
+.checks__grid.checks__grid--one{grid-template-columns:1fr}
+.checks--all.is-bad .check input[type="checkbox"]:checked{outline:0}
+.bid__send{text-align:center}
+/* its name is much longer than the others in the About menu: let it wrap */
+.nav__sub a[href="brand-representation-2027.html"]{white-space:normal;width:19rem;line-height:1.45}
+
 /* ═══ 3D HEADLINE (a reader's choice, on unless switched off) ═════
    The hero headline gets a little depth: a short stack of one-step
    shadows under each letter, steel-grey under the steel words and bronze
