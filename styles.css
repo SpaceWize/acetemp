@@ -2291,6 +2291,21 @@ html.intro .hero__cue{opacity:0}
   .ad-x,.ad-y{animation:none}
 }
 
+/* The same oval again under the client logo bar: level, centred and drawn
+   longer, with less room below it before the About section. */
+.ad-sticker.ad-sticker--band{--w:min(36rem,92vw);position:relative;top:auto;right:auto;rotate:none;width:var(--w);max-width:100%;height:10rem;aspect-ratio:auto;margin:var(--sp-4) auto 0}
+.ad-sticker--band .ad-sticker__t{font-size:clamp(.9rem,3.9vw,1.25rem)}
+.logos.logos--lead{padding-bottom:0}
+.logos--lead ~ .about{padding-top:var(--sp-4)}
+/* The hero seal again, small, on the corner of the Representation tile. That
+   one tile lets its contents spill so the seal can sit over the edge. */
+.alsotile.alsotile--ad{overflow:visible;z-index:3}
+.ad-sticker.ad-sticker--tile{--w:6.25rem;position:absolute;z-index:3;top:-1.75rem;right:-1rem}
+@media (max-width:900px){
+  .alsotile.alsotile--ad{margin-top:1rem}
+  .ad-sticker.ad-sticker--tile{--w:5.75rem;top:-1.75rem;right:-.5rem}
+}
+
 /* the 2027 page's headline is a whole sentence: a size down so it sits in three lines or so */
 .hero--page .hero__h1.hero__h1--long{font-size:clamp(2rem,4.7vw,3.75rem);line-height:1.02;max-width:24ch;text-wrap:balance}
 
