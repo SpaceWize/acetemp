@@ -2297,14 +2297,13 @@ html.intro .hero__cue{opacity:0}
 .ad-sticker--band .ad-sticker__t{font-size:clamp(.9rem,3.9vw,1.25rem)}
 .logos.logos--lead{padding-bottom:0}
 .logos--lead ~ .about{padding-top:var(--sp-4)}
-/* The hero seal again, small, on the corner of the Representation tile. That
-   one tile lets its contents spill so the seal can sit over the edge. */
-.alsotile.alsotile--ad{overflow:visible;z-index:3}
-.ad-sticker.ad-sticker--tile{--w:6.25rem;position:absolute;z-index:3;top:-1.75rem;right:-1rem}
-@media (max-width:900px){
-  .alsotile.alsotile--ad{margin-top:1rem}
-  .ad-sticker.ad-sticker--tile{--w:5.75rem;top:-1.75rem;right:-.5rem}
-}
+/* The hero seal again, small, inside the top right corner of the
+   Representation tile, its lettering tilted the other way from the hero's. */
+.ad-sticker.ad-sticker--tile{--w:5.25rem;position:absolute;z-index:3;top:.5rem;right:.5rem}
+.ad-sticker--tile .ad-sticker__w{rotate:9deg;width:90%}
+.ad-sticker--tile .ad-sticker__yr{font-size:calc(var(--w) * .14)}
+.ad-sticker--tile .ad-sticker__big{font-size:calc(var(--w) * .115)}
+.ad-sticker--tile .ad-sticker__sm{font-size:calc(var(--w) * .088)}
 
 /* the 2027 page's headline is a whole sentence: a size down so it sits in three lines or so */
 .hero--page .hero__h1.hero__h1--long{font-size:clamp(2rem,4.7vw,3.75rem);line-height:1.02;max-width:24ch;text-wrap:balance}
