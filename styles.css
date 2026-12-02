@@ -2257,8 +2257,8 @@ html.intro .hero__cue{opacity:0}
   left:58%;right:3rem;top:6.5rem;height:46%;
 }
 .ad-x,.ad-y{width:100%;height:100%}
-.ad-x{animation:adX 31s ease-in-out -6s infinite alternate}
-.ad-y{animation:adY 19s ease-in-out -11s infinite alternate}
+.ad-x{animation:adX 12s ease-in-out -2.3s infinite alternate}
+.ad-y{animation:adY 7.4s ease-in-out -4.3s infinite alternate}
 @keyframes adX{from{transform:translateX(0)}to{transform:translateX(calc(100% - 12rem))}}
 @keyframes adY{from{transform:translateY(0)}to{transform:translateY(calc(100% - 12rem))}}
 .ad-area .ad-sticker{--w:12rem;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer}
