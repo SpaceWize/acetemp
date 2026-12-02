@@ -2202,12 +2202,12 @@ html.intro .hero__cue{opacity:0}
 .mnav .nav__opp .nav__spark{right:auto;width:min(100%,15em)}
 
 /* ═══ 2027 AD STICKERS ═════════════════════════════════════════
-   Two die-cut seals that link to the 2027 page: a steel face (drawn as SVG
-   in the page), a 5px molten-gold edge, and lettering in the site's liquid
-   gold (.ll). In the home hero the fine-toothed seal drifts around the upper
-   right (two slow animations, one per axis) and is seen only where the
-   flashlight falls. On the Three Ways Forward tray the pointed seal sits over the top
-   right corner. */
+   Two stickers that link to the 2027 page. In the home hero, a fine-toothed
+   seal (steel face drawn as SVG in the page, 5px molten-gold edge, lettering
+   in the site's liquid gold, .ll) drifts around the upper right (two slow
+   animations, one per axis) and is seen only where the flashlight falls. On
+   the Three Ways Forward tray, a long pointed oval in the opposite colours
+   sits over the top right corner. */
 .ad-sticker{
   --w:13rem;
   position:relative;display:grid;place-items:center;width:var(--w);aspect-ratio:1;
@@ -2266,11 +2266,18 @@ html.intro .hero__cue{opacity:0}
 /* it holds still while you reach for it */
 .ad-area:hover .ad-x,.ad-area:hover .ad-y,.ad-area:focus-within .ad-x,.ad-area:focus-within .ad-y{animation-play-state:paused}
 
-/* On the Three Ways Forward tray. */
-.ad-sticker--corner{--w:13.5rem;position:absolute;z-index:4;top:-4.25rem;right:-1.5rem}
+/* On the Three Ways Forward tray: the hero seal's colours swapped round (gold
+   face, steel edge, dark steel lettering), drawn as a long pointed oval and
+   tilted the other way. */
+.ad-sticker--corner{--w:24rem;position:absolute;z-index:4;top:-5rem;right:-2rem;aspect-ratio:360/162;rotate:8deg}
+.ad-sticker--corner .ad-sticker__w{rotate:none;width:76%}
+.ad-sticker--corner .ad-sticker__t{
+  font-family:var(--f-display);font-size:calc(var(--w) * .048);line-height:1.14;text-transform:uppercase;
+  color:#23272D;text-shadow:0 1px 0 rgba(255,244,214,.6);
+}
 
 @media (min-width:901px) and (max-width:1240px){
-  .ad-sticker--corner{--w:12rem;top:-4rem;right:-1rem}
+  .ad-sticker--corner{--w:20rem;top:-4.5rem;right:-1rem}
 }
 @media (max-width:900px){
   .ad-area{left:1rem;right:1rem;top:5.25rem;height:15rem}
@@ -2278,7 +2285,7 @@ html.intro .hero__cue{opacity:0}
   @keyframes adX{from{transform:translateX(0)}to{transform:translateX(calc(100% - 9rem))}}
   @keyframes adY{from{transform:translateY(0)}to{transform:translateY(calc(100% - 9rem))}}
   /* no room beside the heading: it sits above it, to the right */
-  .ad-sticker--corner{--w:12.5rem;position:relative;top:auto;right:auto;grid-column:1/-1;justify-self:end;margin:-.5rem -1rem .5rem 0}
+  .ad-sticker--corner{--w:min(21rem,84vw);position:relative;top:auto;right:auto;grid-column:1/-1;justify-self:center;width:calc(100% + 3rem);max-width:21rem;min-width:0;margin:0 -1.5rem .75rem}
 }
 @media (prefers-reduced-motion:reduce){
   .ad-x,.ad-y{animation:none}
