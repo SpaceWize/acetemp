@@ -1871,9 +1871,10 @@ html.intro .hero__cue{opacity:0}
   padding-bottom:var(--sp-5)}
 /* Pairs "The work"+"Make Life better" and "Start"+"My Webmaster" into
    one grid cell each, stacked — the second nav in each pair sits below
-   the end of the first's list rather than beside it as its own column. */
+   the end of the first's list rather than beside it as its own column.
+   The space goes by position, so every column starts at the same height. */
 .foot__col{display:flex;flex-direction:column}
-.foot__nav--stacked{margin-top:var(--sp-4)}
+.foot__col>.foot__nav+.foot__nav{margin-top:var(--sp-4)}
 /* Spade beside the wordmark, as in the header, rather than stacked over it. */
 .foot__lockup{display:flex;align-items:center;gap:.85rem;margin-bottom:var(--sp-2)}
 .brand__mark--lg{width:44px;height:44px}
@@ -1895,8 +1896,6 @@ html.intro .hero__cue{opacity:0}
   color:var(--gold);margin-bottom:var(--sp-2);
 }
 .foot__nav li,.foot__nav+div li{margin-bottom:.5rem}
-/* a list of names with no links (the Representation list) set in the same size and colour as the links */
-.foot__nav--text li{font-size:var(--fs-sm);color:var(--on-dark-mute);line-height:1.5}
 .foot__grid a{font-size:var(--fs-sm);color:var(--on-dark-mute);
   overflow-wrap:break-word;
   transition:color var(--t-fast) var(--ease)}
