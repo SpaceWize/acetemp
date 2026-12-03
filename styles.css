@@ -2144,7 +2144,7 @@ html.intro .hero__cue{opacity:0}
 .checks--all.is-bad .check input[type="checkbox"]:checked{outline:0}
 .bid__send{text-align:center}
 /* The route map is shown at its own proportions, smaller than the text column; the image opens full size. */
-.media.media--map{display:block;aspect-ratio:auto;max-width:calc(30rem + 50px);background:none}
+.media.media--map{display:block;aspect-ratio:auto;max-width:calc(30rem + 100px);background:none}
 .media--map a{display:block;line-height:0}
 .media.media--map > a > img{position:static;width:100%;height:auto;display:block}
 
