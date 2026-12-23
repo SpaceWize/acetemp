@@ -350,7 +350,7 @@ const xmasButton=panel.querySelector('.ace-xmas');
 xmasButton.innerHTML=SNOW_ICON;
 function updateXmas(){const on=!!window.ACE_XMAS;xmasButton.setAttribute('aria-pressed',String(on));xmasButton.classList.toggle('is-off',!on);xmasButton.title=on?'Christmas mode: on. Click to turn it off':'Christmas mode: off. Click to turn it on';}
 updateXmas();
-xmasButton.addEventListener('click',()=>{const on=!window.ACE_XMAS;try{localStorage.setItem('ace-xmas',on?'on':'off');sessionStorage.removeItem('ace-xmas-t0');sessionStorage.removeItem('ace-xmas-stuck');}catch(e){}location.reload();});
+xmasButton.addEventListener('click',()=>{const on=!window.ACE_XMAS;try{localStorage.setItem('ace-xmas',on?'on':'off');sessionStorage.removeItem('ace-xmas-t0');sessionStorage.removeItem('ace-xmas-stuck');sessionStorage.removeItem('ace-xmas-men');}catch(e){}location.reload();});
 /* THE BLIZZARD (Christmas mode only): a second small button beside the Christmas switch. It closes the chat so the page
    is in view and asks xmas.js to blow a storm (window.AceSnow.blizzard). When the pile reaches full xmas.js fires
    'ace:snowfull' and Little Ace is left STUCK in the snow for the rest of the visit: he stops roaming, stands on the

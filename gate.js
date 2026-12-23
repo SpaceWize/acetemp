@@ -3,7 +3,7 @@
    Set to false to go back. When true it also loads xmas.js (snowfall and a snowbank). Read by gate-scene (below) and by companion.js through window.ACE_ATLAS. */
 window.ACE_XMAS=(function(){try{return localStorage.getItem('ace-xmas')==='on';}catch(e){return false;}})();   // the chat's Christmas switch (off unless a visitor turns it on)
 window.ACE_ATLAS='assets/images/'+(window.ACE_XMAS?'ace-atlas-xmas.webp?v=8':'ace-atlas.webp?v=14');
-if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28';s.defer=true;document.head.append(s);}   // snow + snowbank
+if(window.ACE_XMAS)for(const src of ['xmas.js?v=29','snowmen.js?v=1']){const s=document.createElement('script');s.src=src;s.async=false;document.head.append(s);}   // snow + snowbank, then the snowballs and snowmen (in that order)
 /* ACE SPADERS — the 2027 waitlist gate.                              (rebuilt 2026-11-07)
 
    Every page loads this in <head>. Three things it does:

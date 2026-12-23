@@ -76,6 +76,73 @@
     return top;
   }
 
+  /* ── the snow is a surface, not a picture ──────────────────────
+     off[] is how far the snow at each spot (one cell every CELL px) stands above (a pile) or below (a dip) the drift's own
+     shape. snowmen.js takes snow out of it where a ball is rolled or scooped and pours it back where one falls apart.
+     Too steep a side slides down until it is no steeper than snow will stand (REPOSE); the snowfall slowly fills the dips.
+     The two banks are painted once, then laid down in thin upright slices, each moved up or down by off[]: only when it changes. */
+  const CELL = 4, SLICE = 1, REPOSE = 0.52, UP_B = 170, UP_F = 60;
+  let off = new Float32Array(2), offLive = false, offDirty = false, slow = 0, imgB = null, imgF = null;
+  const cells = () => Math.ceil(innerWidth / CELL) + 2;
+  const offAt = (x) => { const f = Math.max(0, Math.min(off.length - 1.001, x / CELL)), i = Math.floor(f); return off[i] + (off[i + 1] - off[i]) * (f - i); };
+  const deepest = () => -bankDims(amt()).bb * 0.88;
+  function spread(x, area, w, dig) {                                    // move area px² of snow in or out around x; returns how much really moved
+    const a = Math.max(0, Math.floor((x - w * 2.2) / CELL)), b = Math.min(off.length - 1, Math.ceil((x + w * 2.2) / CELL)), low = deepest();
+    let sum = 0, got = 0;
+    for (let i = a; i <= b; i++) sum += Math.exp(-Math.pow((i * CELL - x) / w, 2));
+    if (!sum) return 0;
+    for (let i = a; i <= b; i++) {
+      let h = area / CELL * Math.exp(-Math.pow((i * CELL - x) / w, 2)) / sum;
+      if (dig) h = Math.min(h, Math.max(0, off[i] - low));
+      off[i] += dig ? -h : h; got += h * CELL;
+    }
+    offLive = offDirty = true;
+    return got;
+  }
+  window.AceSnow.at = offAt;
+  window.AceSnow.dig = (x, area, w) => spread(x, area, w, true);
+  window.AceSnow.pour = (x, area, w) => spread(x, area, w, false);
+  window.AceSnow.shape = (a) => {                                       // read the surface (to keep it for the visit), or set it
+    if (!a) return offLive ? Array.from({ length: 80 }, (_, i) => Math.round(offAt(i / 79 * innerWidth))) : [];
+    if (a.length < 2) return;
+    for (let i = 0; i < off.length; i++) { const f = Math.min(a.length - 1.001, i * CELL / innerWidth * (a.length - 1)), k = Math.floor(f); off[i] = Math.max(-90, Math.min(UP_B - 40, (+a[k] || 0) + ((+a[k + 1] || 0) - (+a[k] || 0)) * (f - k))); }
+    offLive = offDirty = true;
+  };
+  function settle(dt, storm) {
+    if (!offLive) return;
+    const m = CELL * REPOSE; let most = 0;
+    for (let n = 0; n < 10; n++) {
+      const fwd = n % 2 === 0;
+      for (let k = 0; k < off.length - 1; k++) {
+        const i = fwd ? k : off.length - 2 - k, d = off[i] - off[i + 1], e = Math.abs(d) - m;
+        if (e > 0.05) { const t = Math.sign(d) * e * 0.3; off[i] -= t; off[i + 1] += t; offDirty = true; }
+      }
+      for (let i = 1; i < off.length - 1; i++) {                        // a sharp peak or notch rounds off
+        const q = off[i] - (off[i - 1] + off[i + 1]) / 2, e = Math.abs(q) - 0.05;
+        if (e > 0.01) { const t = Math.sign(q) * e * 0.4; off[i] -= t; off[i - 1] += t / 2; off[i + 1] += t / 2; offDirty = true; }
+      }
+    }
+    const fill = dt * 0.8 * (1 + 7 * storm), sink = Math.exp(-dt * 0.004);
+    for (let i = 0; i < off.length; i++) {
+      if (off[i] < 0) off[i] = Math.min(0, off[i] + fill); else off[i] *= sink;
+      const v = Math.abs(off[i]); if (v > most) most = v;
+    }
+    if (++slow % 10 === 0) offDirty = true;                             // the slow filling-in is laid down a few times a second, sliding snow every frame
+    if (most < 0.3) { off.fill(0); offLive = false; offDirty = true; }
+  }
+  function lay(cv, img, up, share, low) {
+    const dpr = cv._dpr, c = cv.getContext('2d'), s = Math.max(1, Math.round(SLICE * dpr)), h = img.height, u = cv.height - h;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+    if (!offLive) { c.drawImage(img, 0, u); return; }
+    c.fillStyle = low;
+    for (let x = 0; x < cv.width; x += s) {
+      const o = offAt((x + s / 2) / dpr), y = u - Math.min(up, o * (o > 0 ? share : bankMax.fb && img === imgF ? bankMax.fb / bankMax.bb : 1)) * dpr;
+      if (y < u) c.fillRect(x, y + h - 2, s, u - y + 2);                // a pile lifts the snow: more snow under it
+      c.drawImage(img, x, 0, s, h, x, y, s, h);
+    }
+  }
+  function layBanks() { if (!imgB) return; offDirty = false; lay(back, imgB, UP_B - 8, 1, '#dbe6f3'); lay(front, imgF, UP_F - 8, 0.28, '#e6eef8'); }
+
   function drawBank(cv, hCss, top, opts) {
     const dpr = Math.min(2, window.devicePixelRatio || 1), w = innerWidth;
     cv.width = Math.round(w * dpr); cv.height = Math.round(hCss * dpr);
@@ -149,13 +216,18 @@
     const m = bankDims(1), bb = m.bb, ba = m.ba, fb = m.fb, fa = m.fa;
     const bh = Math.ceil(bb + ba * 2.2 + 14), fh = Math.ceil(fb + fa * 2.2 + 10);
     bankMax = { bb, fb };
-    back.style.height = bh + 'px'; front.style.height = fh + 'px';
+    const old = off, n = cells();
+    if (old.length !== n) { off = new Float32Array(n); for (let i = 0; i < n; i++) off[i] = old[Math.min(old.length - 1, Math.floor(i / n * old.length))]; }
+    back.style.height = bh + UP_B + 'px'; front.style.height = fh + UP_F + 'px';
     back.style.willChange = front.style.willChange = 'transform';
     back.style.width = front.style.width = innerWidth + 'px';
     const bt = profile(innerWidth, bb, ba, 11);
     const ft = profile(innerWidth, fb, fa, 23);
-    drawBank(back, bh, bt, { max: bh, mid: '#f3f7fc', low: '#dbe6f3', shade: 0.30, seed: 5, sparkles: true });
-    drawBank(front, fh, ft, { max: fh, mid: '#fbfdff', low: '#e6eef8', shade: 0.22, seed: 9, sparkles: false });
+    imgB = document.createElement('canvas'); imgF = document.createElement('canvas');
+    drawBank(imgB, bh, bt, { max: bh, mid: '#f3f7fc', low: '#dbe6f3', shade: 0.30, seed: 5, sparkles: true });
+    drawBank(imgF, fh, ft, { max: fh, mid: '#fbfdff', low: '#e6eef8', shade: 0.22, seed: 9, sparkles: false });
+    for (const [cv, img, up] of [[back, imgB, UP_B], [front, imgF, UP_F]]) { cv._dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = img.width; cv.height = img.height + Math.round(up * cv._dpr); }
+    layBanks();
     placeBanks(amt());
   }
 
@@ -272,6 +344,8 @@
     requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
+    settle(dt, boost(performance.now()));
+    if (offDirty) layBanks();
     if (calm.matches) { fc.clearRect(0, 0, W, H); return; }
     tt += dt;
     const wind = Math.sin(tt * 0.23) * 14 + 6;
