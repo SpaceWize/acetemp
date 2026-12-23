@@ -81,18 +81,19 @@
      shape. snowmen.js takes snow out of it where a ball is rolled or scooped and pours it back where one falls apart.
      Too steep a side slides down until it is no steeper than snow will stand (REPOSE); the snowfall slowly fills the dips.
      The two banks are painted once, then laid down in thin upright slices, each moved up or down by off[]: only when it changes. */
-  const CELL = 4, SLICE = 1, REPOSE = 0.52, UP_B = 170, UP_F = 60;
+  const CELL = 4, SLICE = 2, REPOSE = 0.8, UP_B = 170, UP_F = 60;
   let off = new Float32Array(2), offLive = false, offDirty = false, slow = 0, imgB = null, imgF = null;
   const cells = () => Math.ceil(innerWidth / CELL) + 2;
   const offAt = (x) => { const f = Math.max(0, Math.min(off.length - 1.001, x / CELL)), i = Math.floor(f); return off[i] + (off[i + 1] - off[i]) * (f - i); };
   const deepest = () => -bankDims(amt()).bb * 0.88;
+  const bell = (d, dig) => Math.exp(-Math.pow(Math.abs(d), dig ? 2 : 2.5));   // a heap: broad round top, sides that flare out at the foot
   function spread(x, area, w, dig) {                                    // move area px² of snow in or out around x; returns how much really moved
     const a = Math.max(0, Math.floor((x - w * 2.2) / CELL)), b = Math.min(off.length - 1, Math.ceil((x + w * 2.2) / CELL)), low = deepest();
     let sum = 0, got = 0;
-    for (let i = a; i <= b; i++) sum += Math.exp(-Math.pow((i * CELL - x) / w, 2));
+    for (let i = a; i <= b; i++) sum += bell((i * CELL - x) / w, dig);
     if (!sum) return 0;
     for (let i = a; i <= b; i++) {
-      let h = area / CELL * Math.exp(-Math.pow((i * CELL - x) / w, 2)) / sum;
+      let h = area / CELL * bell((i * CELL - x) / w, dig) / sum;
       if (dig) h = Math.min(h, Math.max(0, off[i] - low));
       off[i] += dig ? -h : h; got += h * CELL;
     }
@@ -117,6 +118,10 @@
         const i = fwd ? k : off.length - 2 - k, d = off[i] - off[i + 1], e = Math.abs(d) - m;
         if (e > 0.05) { const t = Math.sign(d) * e * 0.3; off[i] -= t; off[i + 1] += t; offDirty = true; }
       }
+      for (let i = 4; i < off.length - 4; i++) {                        // a heap's top is broad and round, never a point
+        const q = off[i] - (off[i - 4] + off[i + 4]) / 2;
+        if (off[i] > 4 && q > 1.9) { const t = (q - 1.9) * 0.12; off[i] -= t; off[i - 4] += t / 2; off[i + 4] += t / 2; offDirty = true; }
+      }
       for (let i = 1; i < off.length - 1; i++) {                        // a sharp peak or notch rounds off
         const q = off[i] - (off[i - 1] + off[i + 1]) / 2, e = Math.abs(q) - 0.05;
         if (e > 0.01) { const t = Math.sign(q) * e * 0.4; off[i] -= t; off[i - 1] += t / 2; off[i + 1] += t / 2; offDirty = true; }
@@ -130,17 +135,65 @@
     if (++slow % 10 === 0) offDirty = true;                             // the slow filling-in is laid down a few times a second, sliding snow every frame
     if (most < 0.3) { off.fill(0); offLive = false; offDirty = true; }
   }
+  /* A heap is matte, grainy, packed snow with a clean edge and a grey side, laid over the soft drift where it stands above it. */
+  const HEAP_W = 512, HEAP_H = 260, HEAP_FOOT = 34;
+  let spare = null, heap = null, heapDpr = 0, topB = null;
+  function heapTexture(dpr) {
+    if (heap && heapDpr === dpr) return heap;
+    heapDpr = dpr; heap = document.createElement('canvas'); heap.width = HEAP_W * dpr; heap.height = HEAP_H * dpr;
+    const g = heap.getContext('2d'), r = rng(41); g.scale(dpr, dpr);
+    g.fillStyle = '#f3f5f8'; g.fillRect(0, 0, HEAP_W, HEAP_H);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = r() < 0.55 ? 'rgba(255,255,255,.7)' : 'rgba(150,158,174,.2)';
+      const s = 0.6 + r() * 1.3; g.fillRect(r() * HEAP_W, r() * HEAP_H, s, s);
+    }
+    g.globalCompositeOperation = 'destination-out';                     // melts into the drift at its foot
+    const f = g.createLinearGradient(0, HEAP_H - HEAP_FOOT, 0, HEAP_H); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000');
+    g.fillStyle = f; g.fillRect(0, HEAP_H - HEAP_FOOT, HEAP_W, HEAP_FOOT);
+    return heap;
+  }
   function lay(cv, img, up, share, low) {
     const dpr = cv._dpr, c = cv.getContext('2d'), s = Math.max(1, Math.round(SLICE * dpr)), h = img.height, u = cv.height - h;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     if (!offLive) { c.drawImage(img, 0, u); return; }
-    c.fillStyle = low;
+    const tex = img === imgB && topB ? heapTexture(dpr) : null;
     for (let x = 0; x < cv.width; x += s) {
       const o = offAt((x + s / 2) / dpr), y = u - Math.min(up, o * (o > 0 ? share : bankMax.fb && img === imgF ? bankMax.fb / bankMax.bb : 1)) * dpr;
-      if (y < u) c.fillRect(x, y + h - 2, s, u - y + 2);                // a pile lifts the snow: more snow under it
-      c.drawImage(img, x, 0, s, h, x, y, s, h);
+      if (y < u) c.fillStyle = low, c.fillRect(x, y + h - 2, s, u - y + 2);                // a pile lifts the snow: more snow under it
+      const cx = (x + s / 2) / dpr, k = tex ? Math.min(1, Math.max(0, (o - 2) / 18)) : 0;
+      const cut = k ? Math.round((h - topB[Math.min(topB.length - 1, Math.round(cx))] * dpr + 2) * k) : 0;      // the drift's fuzzy edge goes as the heap rises
+      c.drawImage(img, x, cut, s, h - cut, x, y + cut, s, h - cut);
     }
+    if (tex) heaps(c, tex, dpr, u + h, up);
   }
+  /* Each heap is one clean shape over the drift: grain inside it, and a soft grey side that slants down from its top. */
+  function heaps(c, tex, dpr, floor, up) {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const F = floor / dpr, W1 = topB.length - 1, yOf = (x) => F - topB[Math.min(W1, Math.max(0, Math.round(x)))] * (1 - Math.min(1, Math.max(0, offAt(x)) / 50)) - topAvg(x) * Math.min(1, Math.max(0, offAt(x)) / 50) - Math.min(up, offAt(x));
+    for (let a = 0; a < W1; a += 3) {
+      if (offAt(a) < 1) continue;
+      let b = a, pk = a; while (b < W1 && offAt(b) >= 1) { if (offAt(b) > offAt(pk)) pk = b; b += 3; }
+      const h = Math.min(up, offAt(pk)), foot = F - topAvg(pk) + HEAP_FOOT;
+      if (h > 6) {
+        const top = yOf(pk) - 4, w = b - a, tall = foot - top;            // built on a spare canvas so its ends can be faded into the drift
+        if (!spare) spare = document.createElement('canvas');
+        spare.width = Math.ceil(w * dpr); spare.height = Math.ceil(tall * dpr);
+        const q = spare.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, -a * dpr, -top * dpr);
+        q.beginPath(); q.moveTo(a, foot); for (let x = a; x <= b; x += 3) q.lineTo(x, yOf(x)); q.lineTo(b, foot); q.closePath(); q.save(); q.clip();
+        for (let x = Math.floor(a / HEAP_W) * HEAP_W; x < b; x += HEAP_W) q.drawImage(tex, x, foot - HEAP_H, HEAP_W, HEAP_H);
+        const g = q.createLinearGradient(pk - h * 0.45, top + h * 0.55, pk + h * 1.5, top + h * 1.3);
+        g.addColorStop(0, 'rgba(118,127,146,0)'); g.addColorStop(0.3, 'rgba(118,127,146,.2)'); g.addColorStop(1, 'rgba(118,127,146,0)');
+        q.globalCompositeOperation = 'source-atop'; q.fillStyle = g; q.fillRect(a, top, w, tall); q.restore();
+        const e = Math.min(0.32, 46 / w), m = q.createLinearGradient(a, 0, b, 0);
+        m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(e, '#000'); m.addColorStop(1 - e, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+        q.globalCompositeOperation = 'destination-in'; q.fillStyle = m; q.fillRect(a, top, w, tall);
+        c.globalAlpha = Math.min(1, (h - 6) / 14); c.drawImage(spare, a, top, spare.width / dpr, spare.height / dpr); c.globalAlpha = 1;
+      }
+      a = b;
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  const topAvg = (x) => { let t = 0; for (let d = -48; d <= 48; d += 12) t += topB[Math.min(topB.length - 1, Math.max(0, Math.round(x + d)))]; return t / 9; };   // the drift's height without its small lumps
   function layBanks() { if (!imgB) return; offDirty = false; lay(back, imgB, UP_B - 8, 1, '#dbe6f3'); lay(front, imgF, UP_F - 8, 0.28, '#e6eef8'); }
 
   function drawBank(cv, hCss, top, opts) {
@@ -224,6 +277,7 @@
     const bt = profile(innerWidth, bb, ba, 11);
     const ft = profile(innerWidth, fb, fa, 23);
     imgB = document.createElement('canvas'); imgF = document.createElement('canvas');
+    topB = bt;
     drawBank(imgB, bh, bt, { max: bh, mid: '#f3f7fc', low: '#dbe6f3', shade: 0.30, seed: 5, sparkles: true });
     drawBank(imgF, fh, ft, { max: fh, mid: '#fbfdff', low: '#e6eef8', shade: 0.22, seed: 9, sparkles: false });
     for (const [cv, img, up] of [[back, imgB, UP_B], [front, imgF, UP_F]]) { cv._dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = img.width; cv.height = img.height + Math.round(up * cv._dpr); }

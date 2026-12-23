@@ -97,9 +97,9 @@
   function hop(b, k) { if (b.held || b.air) return; b.vy = -k; b.air = true; squash(b, -2.5); }
   /* It falls apart: every ball breaks into lumps that drop, the snow in it is poured out as a pile, and what he was wearing lands on top. */
   function crumble(b) {
-    const cs = centres(b), man = isMan(b);
+    const cs = centres(b), man = isMan(b), wide = Math.sqrt(cs.reduce((s, q) => s + Math.PI * q.r * q.r * PACK * 0.8, 0) / 1.1);   // one broad heap, about twice as wide as it is high at the shoulders
     cs.forEach((q, i) => {
-      pours.push({ x: q.x, left: Math.PI * q.r * q.r * PACK * 0.8, rate: Math.PI * q.r * q.r * PACK * 0.8 / 0.42, w: q.r * 0.8 + 6, wait: i * 0.09 });
+      pours.push({ x: q.x, left: Math.PI * q.r * q.r * PACK * 0.8, rate: Math.PI * q.r * q.r * PACK * 0.8 / 0.42, w: wide, wait: i * 0.09 });
       if (!calm.matches) for (let n = 0; n < 9 + q.r * 0.3; n++) {
         const a = Math.random() * TAU, d = Math.random() * q.r * 0.8;
         bits.push({ x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, vx: Math.cos(a) * 70 * Math.random(), vy: -40 * Math.random(), r: q.r * (0.09 + Math.random() * 0.2), t: 1.6, lump: Math.floor(Math.random() * 3), a: a });
